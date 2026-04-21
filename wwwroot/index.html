@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas Room</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CR</div>
+        <div>
+          <p class="eyebrow">Collaborative Board</p>
+          <h1>Canvas Room</h1>
+        </div>
+      </div>
+
+      <section class="panel identity-panel">
+        <label for="nicknameInput">Nickname</label>
+        <div class="identity-row">
+          <input id="nicknameInput" type="text" maxlength="24" placeholder="Your display name">
+          <button id="saveNicknameButton" class="ghost-button">Save</button>
+        </div>
+      </section>
+
+      <section class="panel board-panel" id="boardListView">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Boards</p>
+            <h2>Live spaces</h2>
+          </div>
+          <button id="openCreateBoardButton" class="primary-button">New board</button>
+        </div>
+        <div id="boardGrid" class="board-grid"></div>
+      </section>
+
+      <section class="panel workspace-panel is-hidden" id="workspaceSidebar">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Board</p>
+            <h2 id="boardTitle">Untitled</h2>
+          </div>
+          <button id="leaveBoardButton" class="ghost-button">Exit</button>
+        </div>
+
+        <div class="tool-stack">
+          <div class="tool-group">
+            <span class="group-label">Tools</span>
+            <div class="tool-grid" id="toolButtons">
+              <button data-tool="pen" class="tool-button is-active">Pen</button>
+              <button data-tool="rect" class="tool-button">Rect</button>
+              <button data-tool="ellipse" class="tool-button">Circle</button>
+              <button data-tool="triangle" class="tool-button">Triangle</button>
+              <button data-tool="diamond" class="tool-button">Diamond</button>
+              <button data-tool="star" class="tool-button">Star</button>
+              <button data-tool="text" class="tool-button">Text</button>
+              <button data-tool="eraser" class="tool-button">Erase</button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <span class="group-label">Color</span>
+            <input id="colorPicker" type="color" value="#0f172a">
+          </div>
+
+          <div class="tool-group">
+            <span class="group-label">Stroke</span>
+            <input id="strokeRange" type="range" min="2" max="18" value="5">
+            <div id="strokeValue" class="range-value">5 px</div>
+          </div>
+
+          <div class="tool-group">
+            <span class="group-label">Zoom</span>
+            <div class="zoom-controls">
+              <button id="zoomOutButton" class="ghost-button">-</button>
+              <div id="zoomValue" class="range-value">100%</div>
+              <button id="zoomInButton" class="ghost-button">+</button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <span class="group-label">Pages</span>
+            <div id="pageList" class="page-list"></div>
+            <div class="page-actions">
+              <button id="addPageButton" class="primary-button">Add page</button>
+              <button id="deletePageButton" class="ghost-button danger-button">Delete page</button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <span class="group-label">Permissions</span>
+            <div id="accessSummary" class="access-summary">Open collaboration</div>
+            <label class="restriction-toggle">
+              <input id="restrictionToggle" type="checkbox">
+              <span>Restrict this board to listed teammates</span>
+            </label>
+            <form id="permissionForm" class="permission-form">
+              <input id="permissionNicknameInput" type="text" maxlength="24" placeholder="Nickname">
+              <select id="permissionRoleSelect">
+                <option value="viewer">Viewer</option>
+                <option value="editor" selected>Editor</option>
+                <option value="pageManager">Page manager</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit" class="primary-button wide-button">Save permission</button>
+            </form>
+            <div id="permissionList" class="permission-list"></div>
+          </div>
+
+          <div class="tool-group">
+            <span class="group-label">Output</span>
+            <button id="exportButton" class="ghost-button wide-button">Export current page as JPEG</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <section id="heroView" class="hero">
+        <div class="hero-copy">
+          <div class="hero-badge-row">
+            <span class="hero-badge">No signup</span>
+            <span class="hero-badge">Realtime sync</span>
+            <span class="hero-badge">Persistent boards</span>
+          </div>
+          <p class="eyebrow">Realtime sketching for teams</p>
+          <h2>Pitch, map, and doodle together in a board that feels production-ready.</h2>
+          <p>No signup wall. Pick a nickname, open a room, and start drawing with everyone else instantly.</p>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <strong>Multi-page</strong>
+              <span>Boards with previews and export-ready canvases.</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Shared live</strong>
+              <span>WebSocket sync keeps every stroke visible to the room.</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-preview">
+            <span class="swatch swatch-yellow"></span>
+            <span class="swatch swatch-teal"></span>
+            <span class="swatch swatch-orange"></span>
+            <div class="hero-line hero-line-a"></div>
+            <div class="hero-line hero-line-b"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspaceView" class="workspace is-hidden">
+        <div class="workspace-topbar">
+          <div>
+            <p class="eyebrow">Active board</p>
+            <h2 id="workspaceBoardName">Untitled</h2>
+          </div>
+          <div id="presencePill" class="presence-pill">Connecting...</div>
+        </div>
+
+        <div id="workspaceNotice" class="workspace-notice is-hidden"></div>
+
+        <div id="canvasViewport" class="canvas-viewport">
+          <div id="canvasSurface" class="canvas-surface">
+            <canvas id="boardCanvas" width="3200" height="2000"></canvas>
+            <canvas id="overlayCanvas" width="3200" height="2000"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="createBoardDialog" class="dialog-card">
+    <form method="dialog" id="createBoardForm">
+      <p class="eyebrow">Create board</p>
+      <h2>Start a fresh room</h2>
+      <label for="boardNameInput">Board name</label>
+      <input id="boardNameInput" type="text" maxlength="60" placeholder="Quarterly planning wall" required>
+      <div class="dialog-actions">
+        <button value="cancel" class="ghost-button">Cancel</button>
+        <button id="createBoardSubmit" value="default" class="primary-button">Create board</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
